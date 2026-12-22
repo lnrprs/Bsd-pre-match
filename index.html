@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSD Pre-Match Intelligence</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080e18;
+  --panel: #111c2c;
+  --green: #36e5a0;
+  --muted: #94a3b8;
+  --border: #263449;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #e2e8f0;
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 24px;
+}
+h1 {
+  color: var(--green);
+  font-size: 26px;
+  margin-bottom: 5px;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+button, input, select {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #172335;
+  color: white;
+  font-size: 14px;
+}
+button {
+  cursor: pointer;
+  font-weight: bold;
+}
+button.primary {
+  background: var(--green);
+  color: #08120e;
+}
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.metric {
+  background: var(--panel);
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.metric span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.metric strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 8px;
+  color: var(--green);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  max-height: 650px;
+  overflow: auto;
+  line-height: 1.5;
+}
+#status {
+  margin-top: 15px;
+  font-size: 13px;
+}
+@media(max-width:600px) {
+  main { padding: 14px; }
+  h1 { font-size: 21px; }
+  .metric { padding: 10px; }
+  .metric strong { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>BSD / PRE-MATCH INTELLIGENCE</h1>
+<div class="subtitle">
+  BETA 1.0 — API DIAGNOSTICS
+</div>
+
+<div class="panel">
+  <div class="controls">
+    <input type="date" id="date">
+    <select id="mode">
+      <option value="predictions">Predictions</option>
+      <option value="events">Events</option>
+      <option value="prediction">Match Prediction</option>
+      <option value="event">Match Details</option>
+      <option value="odds">Bookmaker Odds</option>
+      <option value="comparison">Odds Comparison</option>
+    </select>
+    <input id="eventId" placeholder="Event ID" inputmode="numeric">
+    <button class="primary" id="load" onclick="loadData()">
+      BSD API TEST
+    </button>
+    <button onclick="copyJSON()">COPY JSON</button>
+  </div>
+  <div id="status">API bağlantısı gözlənilir...</div>
+</div>
+
+<div class="grid">
+  <div class="metric">
+    <span>API STATUS</span>
+    <strong id="apiStatus">—</strong>
+  </div>
+  <div class="metric">
+    <span>TOTAL RECORDS</span>
+    <strong id="total">—</strong>
+  </div>
+  <div class="metric">
+    <span>RECEIVED</span>
+    <strong id="received">—</strong>
+  </div>
+</div>
+
+<br>
+
+<div class="panel">
+  <h3>BSD API — RAW JSON</h3>
+  <pre id="raw">Məlumat yoxdur.</pre>
+</div>
+
+<div class="panel">
+  <h3>Planned Intelligence Modules</h3>
+  <p>1X2 • Over/Under • BTTS • Corners</p>
+  <p>Official BSD TRUE/FALSE Signals</p>
+  <p>Probability Calibration • Backtesting</p>
+  <p>Fair Odds • Expected Value • Forward Test</p>
+  <small>
+    Analitik modullar real API məlumatları
+    təsdiqləndikdən sonra aktivləşdiriləcək.
+  </small>
+</div>
+
+</main>
+
+<script>
+const API = "/api/bsd-prematch";
+const $ = id => document.getElementById(id);
+
+$("date").value = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Baku",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit"
+}).format(new Date());
+
+let lastJSON = "";
+
+async function loadData() {
+  const mode = $("mode").value;
+  const date = $("date").value;
+  const id = $("eventId").value.trim();
+
+  const params = new URLSearchParams({
+    mode,
+    limit: "50",
+    offset: "0"
+  });
+
+  if (["predictions", "events"].includes(mode)) {
+    if (date) params.set("date", date);
+  } else {
+    if (!/^\d{1,12}$/.test(id)) {
+      $("status").textContent = "Düzgün Event ID daxil et.";
+      return;
+    }
+    params.set("id", id);
+  }
+
+  $("load").disabled = true;
+  $("status").textContent = "BSD məlumatları yüklənir...";
+  $("apiStatus").textContent = "...";
+  $("total").textContent = "—";
+  $("received").textContent = "—";
+  $("raw").textContent = "Yüklənir...";
+  lastJSON = "";
+
+  try {
+    const response = await fetch(
+      API + "?" + params.toString(),
+      { cache: "no-store" }
+    );
+
+    const body = await response.text();
+
+    let data;
+    try {
+      data = JSON.parse(body);
+    } catch {
+      $("raw").textContent = body;
+      throw new Error("JSON olmayan API cavabı: HTTP " + response.status);
+    }
+
+    lastJSON = JSON.stringify(data, null, 2);
+    $("raw").textContent = lastJSON;
+
+    if (!response.ok || data?.error === true) {
+      throw new Error(data?.detail || "HTTP " + response.status);
+    }
+
+    const rows = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.results)
+      ? data.results
+      : Array.isArray(data?.events)
+      ? data.events
+      : null;
+
+    $("apiStatus").textContent = "OK";
+    $("total").textContent = data?.count ?? rows?.length ?? "—";
+    $("received").textContent = rows?.length ?? "—";
+
+    $("status").textContent =
+      "BSD API cavabı alındı • " +
+      new Date().toLocaleTimeString("az-AZ");
+
+  } catch (error) {
+    $("apiStatus").textContent = "ERROR";
+    $("status").textContent = error.message;
+  } finally {
+    $("load").disabled = false;
+  }
+}
+
+async function copyJSON() {
+  if (!lastJSON) {
+    $("status").textContent = "Əvvəl API testini işə sal.";
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(lastJSON);
+    $("status").textContent = "JSON kopyalandı.";
+  } catch {
+    $("status").textContent = "JSON mətnini əl ilə kopyala.";
+  }
+}
+</script>
+</body>
+</html>
