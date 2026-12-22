@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BSD Pre-Match Intelligence 1.1</title>
+<title>BSD Pre-Match Intelligence 1.2</title>
 <style>
 :root{
  color-scheme:dark;
@@ -13,74 +13,104 @@
  --green:#36e5a0;
  --muted:#94a3b8;
  --border:#263449;
- --red:#ff6978;
- --yellow:#fbbf24;
 }
 *{box-sizing:border-box}
 body{
- margin:0;background:var(--bg);
+ margin:0;
+ background:var(--bg);
  color:#e2e8f0;
- font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
 }
 main{max-width:1500px;margin:auto;padding:24px}
-h1{color:var(--green);font-size:27px;margin:0 0 8px}
+h1{color:var(--green);font-size:26px}
 h2{font-size:20px}
-h3{font-size:17px}
-small,.muted{color:var(--muted)}
-.subtitle{color:var(--muted);margin-bottom:24px;font-size:13px}
+h3{font-size:16px}
+.subtitle,small,.muted{color:var(--muted)}
+.subtitle{margin-bottom:24px;font-size:13px}
 .panel,.metric{
  background:var(--panel);
  border:1px solid var(--border);
- border-radius:13px;padding:18px;margin-bottom:15px
+ border-radius:13px;
+ padding:18px;
+ margin-bottom:15px;
 }
 .controls,.tabs{
- display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-bottom:15px;
 }
 button,input,select{
- padding:12px;border:1px solid var(--border);
- border-radius:8px;background:#172335;color:white;font-size:14px
+ padding:12px;
+ border:1px solid var(--border);
+ border-radius:8px;
+ background:#172335;
+ color:white;
+ font-size:14px;
 }
 button{cursor:pointer;font-weight:bold}
-button.primary,button.active{background:var(--green);color:#08120e}
+button.primary,button.active{
+ background:var(--green);
+ color:#08120e;
+}
 button:disabled{opacity:.45;cursor:wait}
 .grid{
  display:grid;
- grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
- gap:12px
+ grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:12px;
 }
 .metric span{color:var(--muted);font-size:11px}
 .metric strong{
- display:block;font-size:27px;color:var(--green);margin-top:9px
+ display:block;
+ font-size:26px;
+ color:var(--green);
+ margin-top:9px;
 }
 .tab{display:none}
 .tab.active{display:block}
 .tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
+table{
+ width:100%;
+ border-collapse:collapse;
+ font-size:13px;
+}
 th,td{
- padding:12px 9px;border-bottom:1px solid var(--border);
- text-align:left;white-space:nowrap
+ padding:12px 9px;
+ border-bottom:1px solid var(--border);
+ text-align:left;
+ white-space:nowrap;
 }
 th{color:var(--muted);background:#101827}
 .green{color:var(--green)}
-.red{color:var(--red)}
-.yellow{color:var(--yellow)}
-.badge{
- display:inline-block;padding:5px 9px;
- border:1px solid var(--border);border-radius:6px;font-size:11px
-}
+.red{color:#ff6978}
+.yellow{color:#fbbf24}
 pre{
- white-space:pre-wrap;overflow-wrap:anywhere;
- font-size:12px;max-height:650px;overflow:auto;line-height:1.5
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ max-height:650px;
+ overflow:auto;
+ font-size:12px;
 }
-details{margin-top:15px}
-summary{cursor:pointer;color:var(--muted)}
-#status{font-size:13px;margin:15px 0}
 .note{
- padding:12px;background:#172335;border-radius:8px;
- color:var(--muted);font-size:13px;line-height:1.6
+ padding:12px;
+ background:#172335;
+ border-radius:8px;
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.6;
 }
-.progress{height:7px;background:#263449;border-radius:8px;overflow:hidden}
-#progressBar{height:100%;width:0;background:var(--green)}
+#status{font-size:13px;margin:15px 0}
+.progress{
+ height:8px;
+ background:#263449;
+ border-radius:8px;
+ overflow:hidden;
+}
+#progressBar{
+ height:100%;
+ width:0;
+ background:var(--green);
+}
 @media(max-width:600px){
  main{padding:12px}
  h1{font-size:21px}
@@ -94,20 +124,23 @@ summary{cursor:pointer;color:var(--muted)}
 <main>
 
 <h1>BSD / PRE-MATCH INTELLIGENCE</h1>
-<div class="subtitle">BETA 1.1 — HISTORICAL & MARKET INTELLIGENCE</div>
+<div class="subtitle">
+ BETA 1.2 — BACKTESTING INTELLIGENCE
+</div>
 
 <div class="tabs">
  <button class="active" data-tab="scanner">PRE-MATCH</button>
  <button data-tab="market">MARKET INTELLIGENCE</button>
- <button data-tab="backtest">HISTORICAL DATA</button>
+ <button data-tab="history">HISTORICAL DATA</button>
+ <button data-tab="backtest">BACKTESTING</button>
+ <button data-tab="calibration">PROBABILITY INTELLIGENCE</button>
+ <button data-tab="forward">FORWARD TEST</button>
  <button data-tab="diagnostics">API DIAGNOSTICS</button>
 </div>
 
 <div id="status" role="status">BSD bağlantısı gözlənilir...</div>
 
-<!-- PRE-MATCH SCANNER -->
 <section id="scanner" class="tab active">
-
 <div class="panel">
  <h2>Pre-Match Scanner</h2>
  <div class="controls">
@@ -122,31 +155,19 @@ summary{cursor:pointer;color:var(--muted)}
   <button class="primary" onclick="scanMatches()">OYUNLARI YÜKLƏ</button>
  </div>
  <div class="note">
- BSD proqnozları rəsmi API məlumatlarıdır.
- Tarixi proqnozun son versiyası mütləq matçdan əvvəlki versiya deyil.
+  BSD rəsmi proqnozları. Tarixi proqnozun son versiyası
+  mütləq oyunöncəsi versiya deyil.
  </div>
 </div>
 
 <div class="grid">
  <div class="metric"><span>OYUNLAR</span><strong id="matchCount">—</strong></div>
- <div class="metric"><span>PROQNOZ QEYDLƏRİ</span><strong id="predictionCount">—</strong></div>
+ <div class="metric"><span>PROQNOZLAR</span><strong id="predictionCount">—</strong></div>
  <div class="metric"><span>BAŞLAMAMIŞ</span><strong id="upcomingCount">—</strong></div>
  <div class="metric"><span>BİTMİŞ</span><strong id="finishedCount">—</strong></div>
 </div>
 
-<div class="panel">
- <div class="tablewrap">
- <table>
- <thead>
- <tr>
-  <th>Saat</th><th>Matç</th><th>Liqa</th>
-  <th>Status</th><th>Hesab</th><th>BSD</th><th>Analiz</th>
- </tr>
- </thead>
- <tbody id="matchRows"></tbody>
- </table>
- </div>
-</div>
+<div class="panel tablewrap" id="matchTable"></div>
 
 <div class="panel">
  <h3>BSD Official Prediction</h3>
@@ -156,12 +177,9 @@ summary{cursor:pointer;color:var(--muted)}
   <pre id="predictionRaw"></pre>
  </details>
 </div>
-
 </section>
 
-<!-- MARKET INTELLIGENCE -->
 <section id="market" class="tab">
-
 <div class="panel">
  <h2>Market Intelligence</h2>
  <div class="controls">
@@ -173,10 +191,10 @@ summary{cursor:pointer;color:var(--muted)}
 </div>
 
 <div class="grid">
- <div class="metric"><span>ƏMSAL QEYDLƏRİ</span><strong id="oddsCount">—</strong></div>
+ <div class="metric"><span>ƏMSALLAR</span><strong id="oddsCount">—</strong></div>
  <div class="metric"><span>BUKMEKERLƏR</span><strong id="bookCount">—</strong></div>
- <div class="metric"><span>ETİBARLI AÇILIŞ</span><strong id="openingCount">—</strong></div>
- <div class="metric"><span>ETİBARLI BAĞLANIŞ</span><strong id="closingCount">—</strong></div>
+ <div class="metric"><span>VAXTI UYĞUN AÇILIŞ</span><strong id="openingCount">—</strong></div>
+ <div class="metric"><span>VAXTI UYĞUN BAĞLANIŞ</span><strong id="closingCount">—</strong></div>
 </div>
 
 <div class="panel">
@@ -186,40 +204,20 @@ summary{cursor:pointer;color:var(--muted)}
   <select id="marketFilter"><option value="all">Bütün bazarlar</option></select>
  </div>
  <div class="note">
- Yalnız kickoff-dan əvvəlki, vaxtı təsdiqlənən əmsallar göstərilir.
- Mənfi dəyişiklik əmsalın aşağı düşməsini bildirir.
- Bu dəyişiklik özlüyündə mərc siqnalı deyil.
+  Kickoff-dan əvvəlki vaxtı təsdiqlənən əmsallar göstərilir.
+  Əmsal dəyişməsi müstəqil mərc siqnalı deyil.
  </div>
- <div class="tablewrap">
- <table>
- <thead>
- <tr>
-  <th>Bukmeker</th><th>Bazar</th><th>Seçim</th>
-  <th>Xətt</th><th>Açılış</th><th>Bağlanış</th>
-  <th>Dəyişiklik</th><th>Bağlanış vaxtı</th>
- </tr>
- </thead>
- <tbody id="oddsRows"></tbody>
- </table>
- </div>
+ <div class="tablewrap" id="oddsTable"></div>
 </div>
 
 <div class="panel">
  <h3>Margin Removal — 1X2</h3>
  <div class="note">
- Eyni bukmekerin tam HOME/DRAW/AWAY bağlanış dəsti.
- Vaxt fərqi maksimum 5 dəqiqə.
- Faizlər normallaşdırılmış bazar ehtimallarıdır,
- müstəqil BSD proqnozu deyil.
+  Eyni bukmekerin tam HOME/DRAW/AWAY dəsti.
+  Bağlanış vaxtları arasında maksimum 5 dəqiqə fərq.
+  Bunlar bazar ehtimallarıdır, müstəqil AI proqnozu deyil.
  </div>
- <div class="tablewrap">
- <table>
- <thead>
- <tr><th>Bukmeker</th><th>Marja</th><th>HOME</th><th>DRAW</th><th>AWAY</th></tr>
- </thead>
- <tbody id="marginRows"></tbody>
- </table>
- </div>
+ <div class="tablewrap" id="marginTable"></div>
 </div>
 
 <div class="panel">
@@ -228,12 +226,9 @@ summary{cursor:pointer;color:var(--muted)}
   <pre id="marketRaw"></pre>
  </details>
 </div>
-
 </section>
 
-<!-- HISTORICAL DATA -->
-<section id="backtest" class="tab">
-
+<section id="history" class="tab">
 <div class="panel">
  <h2>Historical Data Collector</h2>
  <div class="controls">
@@ -244,39 +239,93 @@ summary{cursor:pointer;color:var(--muted)}
   <button onclick="exportJSON(historyData,'bsd-history')">EXPORT JSON</button>
  </div>
  <div class="progress"><div id="progressBar"></div></div>
- <p id="historyStatus" class="muted">Gözlənilir...</p>
- <div class="note">
- Maksimum 31 gün hər sorğuda.
- Bu modul oyunları və proqnozları toplayır.
- ROI hesablanmır: əvvəlcə proqnozun matçdan əvvəlki
- versiyası və həmin vaxt mövcud olan əmsal təsdiqlənməlidir.
- </div>
+ <p id="historyStatus">Gözlənilir...</p>
+ <div class="note">Maksimum 31 gün hər sorğuda.</div>
 </div>
 
 <div class="grid">
  <div class="metric"><span>GÜNLƏR</span><strong id="historyDays">0</strong></div>
  <div class="metric"><span>UNİKAL OYUNLAR</span><strong id="historyMatches">0</strong></div>
  <div class="metric"><span>PROQNOZ QEYDLƏRİ</span><strong id="historyPredictions">0</strong></div>
- <div class="metric"><span>ROI</span><strong>—</strong></div>
 </div>
 
 <div class="panel">
  <h3>Historical Data Validation</h3>
- <div class="tablewrap">
- <table>
- <thead>
- <tr><th>Tarix</th><th>Oyunlar</th><th>Proqnozlar</th><th>Status</th></tr>
- </thead>
- <tbody id="historyRows"></tbody>
- </table>
- </div>
+ <div class="tablewrap" id="historyTable"></div>
 </div>
-
 </section>
 
-<!-- API DIAGNOSTICS -->
-<section id="diagnostics" class="tab">
+<section id="backtest" class="tab">
+<div class="panel">
+ <h2>Historical Backtesting Engine</h2>
+ <div class="controls">
+  <input type="file" id="historyImport" accept=".json,application/json">
+  <select id="cohort">
+   <option value="strict">STRICT — vaxtı uyğun</option>
+   <option value="audit">AUDIT — təsdiqlənməmiş arxiv</option>
+  </select>
+  <button class="primary" onclick="runBacktest()">RUN BACKTEST</button>
+ </div>
+ <div class="note">
+  STRICT: proqnozun yaradılma və yenilənmə vaxtı
+  kickoff-dan əvvəl olmalıdır.
+  AUDIT: təsdiqlənməmiş arxivdir, real backtest deyil.
+  Yalnız normal vaxtda bitmiş oyunlar qiymətləndirilir.
+  ROI üçün proqnoz anındakı əmsallar tələb olunur.
+ </div>
+ <p id="testSummary">JSON faylını idxal et və ya tarixi məlumatları yüklə.</p>
+</div>
 
+<div class="panel">
+ <h3>Market Performance</h3>
+ <div class="tablewrap" id="testTable"></div>
+</div>
+
+<div class="panel">
+ <h3>League Intelligence — minimum 30 seçim</h3>
+ <div class="tablewrap" id="leagueTable"></div>
+</div>
+</section>
+
+<section id="calibration" class="tab">
+<div class="panel">
+ <h2>Probability Intelligence</h2>
+ <p id="calLabel">Əvvəl backtest apar.</p>
+ <div class="note">
+  Ehtimal qrupları faktiki uğur faizi ilə müqayisə edilir.
+  Brier Score aşağı olduqda daha yaxşıdır.
+  Burada seçilmiş nəticələrin binary Brier göstəricisi hesablanır.
+  Eyni matçın müxtəlif bazarları korrelyasiyalıdır.
+ </div>
+ <div class="tablewrap" id="calTable"></div>
+</div>
+</section>
+
+<section id="forward" class="tab">
+<div class="panel">
+ <h2>Forward Test Engine</h2>
+ <div class="controls">
+  <input type="date" id="forwardDate">
+  <button class="primary" onclick="captureForward()">PROQNOZLARI SAXLA</button>
+  <button class="primary" onclick="resolveForward()">NƏTİCƏLƏRİ YOXLA</button>
+  <button onclick="exportJSON(forwardData,'bsd-forward')">EXPORT JSON</button>
+ </div>
+ <div class="note">
+  Başlamamış oyunların ilk uyğun proqnozu saxlanılır.
+  Sonradan həmin proqnoz dəyişdirilmir.
+  Məlumat brauzerin localStorage yaddaşında saxlanılır.
+  Sistem avtomatik 24 saat işləmir.
+ </div>
+ <p id="forwardSummary"></p>
+</div>
+
+<div class="panel">
+ <h3>Forward Test Performance</h3>
+ <div class="tablewrap" id="forwardTable"></div>
+</div>
+</section>
+
+<section id="diagnostics" class="tab">
 <div class="panel">
  <h2>API Diagnostics</h2>
  <div class="controls">
@@ -295,7 +344,7 @@ summary{cursor:pointer;color:var(--muted)}
    <option value="incidents">Incidents</option>
    <option value="live">Live Events</option>
   </select>
-  <input id="eventId" placeholder="Event ID" inputmode="numeric">
+  <input id="eventId" placeholder="Event ID">
   <button class="primary" onclick="loadDiagnostics()">BSD API TEST</button>
   <button onclick="copyJSON()">COPY JSON</button>
  </div>
@@ -303,7 +352,7 @@ summary{cursor:pointer;color:var(--muted)}
 
 <div class="grid">
  <div class="metric"><span>API STATUS</span><strong id="apiStatus">—</strong></div>
- <div class="metric"><span>TOTAL RECORDS</span><strong id="total">—</strong></div>
+ <div class="metric"><span>TOTAL</span><strong id="total">—</strong></div>
  <div class="metric"><span>RECEIVED</span><strong id="received">—</strong></div>
 </div>
 
@@ -311,7 +360,6 @@ summary{cursor:pointer;color:var(--muted)}
  <h3>BSD API — RAW JSON</h3>
  <pre id="raw">Məlumat yoxdur.</pre>
 </div>
-
 </section>
 
 </main>
@@ -321,18 +369,33 @@ summary{cursor:pointer;color:var(--muted)}
 
 const API="/api/bsd-prematch";
 const $=id=>document.getElementById(id);
+
 const today=new Intl.DateTimeFormat("sv-SE",{
- timeZone:"Asia/Baku",year:"numeric",month:"2-digit",day:"2-digit"
+ timeZone:"Asia/Baku",
+ year:"numeric",
+ month:"2-digit",
+ day:"2-digit"
 }).format(new Date());
 
-["date","scanDate","startDate","endDate"].forEach(id=>$(id).value=today);
+["date","scanDate","startDate","endDate","forwardDate"]
+.forEach(id=>$(id).value=today);
 
-let events=[],predictions=[],marketData=null,marketEvent=null;
-let marketRows=[],historyData=[],lastJSON="";
-let stopHistory=false,busy=false;
+let events=[];
+let predictions=[];
+let marketData=null;
+let marketEvent=null;
+let marketRows=[];
+let historyData=[];
+let lastJSON="";
+let stopHistory=false;
+let busy=false;
 
 const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
 }[c]));
 
 const rows=d=>Array.isArray(d)?d:
@@ -340,14 +403,17 @@ const rows=d=>Array.isArray(d)?d:
  Array.isArray(d?.events)?d.events:[];
 
 const num=v=>v!==null&&v!==undefined&&v!==""&&
- Number.isFinite(Number(v))?Number(v):null;
+ typeof v!=="boolean"&&Number.isFinite(Number(v))
+ ?Number(v):null;
 
 const validOdds=v=>num(v)!==null&&Number(v)>1;
 const time=v=>v?Date.parse(v):NaN;
 const pct=v=>Number(v).toFixed(2)+"%";
 const validId=v=>/^\d{1,12}$/.test(String(v));
 
-function status(text){$("status").textContent=text}
+function status(text){
+ $("status").textContent=text;
+}
 
 function showTab(id){
  document.querySelectorAll(".tab").forEach(el=>
@@ -365,189 +431,313 @@ async function request(mode,params={}){
  const timer=setTimeout(()=>controller.abort(),45000);
  try{
   const response=await fetch(API+"?"+query,{
-   cache:"no-store",signal:controller.signal
+   cache:"no-store",
+   signal:controller.signal
   });
   const text=await response.text();
   let data;
-  try{data=JSON.parse(text)}
-  catch{throw new Error("JSON olmayan cavab: HTTP "+response.status)}
-  if(!response.ok||data.error===true)
-   throw new Error(data.detail||"HTTP "+response.status);
+  try{
+   data=JSON.parse(text);
+  }catch{
+   throw Error("JSON olmayan cavab: HTTP "+response.status);
+  }
+  if(!response.ok||data?.error===true)
+   throw Error(data?.detail||"HTTP "+response.status);
   return data;
- }finally{clearTimeout(timer)}
+ }finally{
+  clearTimeout(timer);
+ }
 }
 
 function requireComplete(data){
  if(data.complete===false||data.error)
-  throw new Error("Məlumat natamamdır: "+(data.error||"pagination"));
+  throw Error("Natamam məlumat: "+(data.error||"pagination"));
  if(data.next)
-  throw new Error("Növbəti səhifə mövcuddur.");
+  throw Error("Növbəti səhifə mövcuddur.");
  if(data.count!=null&&rows(data).length!==Number(data.count))
-  throw new Error("Qeyd sayı uyğun deyil.");
+  throw Error("Qeyd sayı uyğun deyil.");
  return data;
 }
 
 async function run(task){
- if(busy){status("Digər əməliyyat davam edir.");return}
+ if(busy){
+  status("Digər əməliyyat davam edir.");
+  return;
+ }
  busy=true;
- document.querySelectorAll("button.primary").forEach(b=>b.disabled=true);
- try{await task()}
- catch(e){status("XƏTA: "+e.message)}
- finally{
+ document.querySelectorAll("button.primary")
+ .forEach(b=>b.disabled=true);
+ try{
+  await task();
+ }catch(e){
+  status("XƏTA: "+e.message);
+ }finally{
   busy=false;
-  document.querySelectorAll("button.primary").forEach(b=>b.disabled=false);
+  document.querySelectorAll("button.primary")
+  .forEach(b=>b.disabled=false);
  }
 }
 
-function eventId(p){return String(p.event?.id??p.event_id??"")}
+function tableInto(id,headers,data){
+ $(id).innerHTML=
+ '<table><thead><tr>'+
+ headers.map(x=>'<th>'+esc(x)+'</th>').join("")+
+ '</tr></thead><tbody>'+
+ data.map(row=>'<tr>'+
+ row.map(x=>'<td>'+esc(x)+'</td>').join("")+
+ '</tr>').join("")+
+ '</tbody></table>';
+}
+
+function eventId(p){
+ return String(p.event?.id??p.event_id??"");
+}
+
 function predictionFor(id){
  return predictions.filter(p=>eventId(p)===String(id))
- .sort((a,b)=>(time(b.updated_at)||0)-(time(a.updated_at)||0))[0];
+ .sort((a,b)=>
+ (time(b.updated_at)||0)-(time(a.updated_at)||0))[0];
 }
 
 function category(e){
  const s=String(e.status||"").toLowerCase();
+
  if(["finished","afterextra","afterpenalties","ft","aet","pen"].includes(s))
   return "finished";
+
  if(["notstarted","scheduled","not_started"].includes(s))
   return "upcoming";
+
  if(["inprogress","1st_half","2nd_half","halftime","live","extra_time"].includes(s))
   return "live";
+
  return "other";
 }
 
 function localTime(v){
  if(!Number.isFinite(time(v)))return "—";
- return new Date(v).toLocaleString("az-AZ",{timeZone:"Asia/Baku"});
+ return new Date(v).toLocaleString("az-AZ",{
+  timeZone:"Asia/Baku"
+ });
 }
 
 async function scanMatches(){
  await run(async()=>{
-  status("Oyunlar və proqnozlar yüklənir...");
   const date=$("scanDate").value;
-  if(!date)throw new Error("Tarix seç.");
+  if(!date)throw Error("Tarix seç.");
+  status("Oyunlar və proqnozlar yüklənir...");
   const e=requireComplete(await request("all_events",{date}));
   const p=requireComplete(await request("all_predictions",{date}));
-  events=rows(e);predictions=rows(p);
+  events=rows(e);
+  predictions=rows(p);
+
   $("matchCount").textContent=events.length;
   $("predictionCount").textContent=predictions.length;
-  $("upcomingCount").textContent=events.filter(e=>category(e)==="upcoming").length;
-  $("finishedCount").textContent=events.filter(e=>category(e)==="finished").length;
+  $("upcomingCount").textContent=
+   events.filter(e=>category(e)==="upcoming").length;
+  $("finishedCount").textContent=
+   events.filter(e=>category(e)==="finished").length;
+
   renderMatches();
-  status("BSD: "+events.length+" oyun, "+predictions.length+" proqnoz qeydi.");
+
+  status("BSD: "+events.length+" oyun, "+
+   predictions.length+" proqnoz.");
  });
 }
 
 function renderMatches(){
  const filter=$("matchFilter").value;
+
  const selected=events.filter(e=>
   filter==="all"||
-  (filter==="prediction"?!!predictionFor(e.id):category(e)===filter)
+  (filter==="prediction"
+   ?!!predictionFor(e.id)
+   :category(e)===filter)
  );
- $("matchRows").innerHTML=selected.map(e=>{
+
+ $("matchTable").innerHTML=
+ '<table><thead><tr>'+
+ ["Saat","Matç","Liqa","Status","Hesab","BSD","Analiz"]
+ .map(x=>"<th>"+x+"</th>").join("")+
+ '</tr></thead><tbody>'+
+ selected.map(e=>{
   const p=predictionFor(e.id);
-  const score=e.home_score==null||e.away_score==null?
-   "—":e.home_score+" : "+e.away_score;
+  const score=e.home_score==null||e.away_score==null
+   ?"—":e.home_score+" : "+e.away_score;
+
   const id=validId(e.id)?String(e.id):"";
+
   return `<tr>
    <td>${esc(localTime(e.event_date))}</td>
    <td><b>${esc(e.home_team)} — ${esc(e.away_team)}</b></td>
    <td>${esc(e.league_name)}</td>
-   <td>${esc(e.status)}</td><td>${esc(score)}</td>
+   <td>${esc(e.status)}</td>
+   <td>${esc(score)}</td>
    <td class="${p?"green":"muted"}">${p?"MÖVCUD":"YOXDUR"}</td>
    <td>${id?`<button data-pred="${id}">BSD</button>
-    <button data-market="${id}">ODDS</button>`:"—"}</td>
+   <button data-market="${id}">ODDS</button>`:"—"}</td>
   </tr>`;
- }).join("")||'<tr><td colspan="7">Məlumat yoxdur.</td></tr>';
+ }).join("")+'</tbody></table>';
 }
 
 $("matchFilter").onchange=renderMatches;
 
-$("matchRows").addEventListener("click",e=>{
+$("matchTable").addEventListener("click",e=>{
  const b=e.target.closest("button");
  if(!b)return;
  if(b.dataset.pred)showPrediction(b.dataset.pred);
  if(b.dataset.market){
   $("marketId").value=b.dataset.market;
-  showTab("market");loadMarket();
+  showTab("market");
+  loadMarket();
  }
 });
 
+const prob=v=>{
+ const n=num(v);
+ return n!==null&&n>=0&&n<=100?n/100:null;
+};
+
+function eligible(p,e){
+ const k=time(e.event_date);
+ const c=time(p.created_at);
+ const u=time(p.updated_at);
+
+ return [k,c,u].every(Number.isFinite)&&
+ c<=u&&u<k&&
+ time(p.event?.event_date)===k;
+}
+
 async function showPrediction(id){
  await run(async()=>{
-  const p=predictionFor(id)||await request("prediction",{id});
+  const p=predictionFor(id)||
+   await request("prediction",{id});
+
+  const e=events.find(x=>String(x.id)===String(id));
+  const before=e&&eligible(p,e);
+  const m=p.markets||{};
+  const r=p.recommendations||{};
+
   $("predictionRaw").textContent=JSON.stringify(p,null,2);
-  const kickoff=time(events.find(e=>String(e.id)===String(id))?.event_date
-   ||p.event?.event_date);
-  const updated=time(p.updated_at);
-  const before=Number.isFinite(kickoff)&&Number.isFinite(updated)&&updated<kickoff;
+
+  const display=[
+   ["HOME",m.match_result?.prob_home],
+   ["DRAW",m.match_result?.prob_draw],
+   ["AWAY",m.match_result?.prob_away],
+   ["Over 1.5",m.over_under?.prob_over_15],
+   ["Over 2.5",m.over_under?.prob_over_25],
+   ["Over 3.5",m.over_under?.prob_over_35],
+   ["BTTS YES",m.btts?.prob_yes]
+  ];
+
   $("predictionView").innerHTML=
    `<p>Event ID: ${esc(id)}</p>
-   <p>Yenilənmə: ${esc(localTime(p.updated_at))}</p>
-   <p class="${before?"green":"yellow"}">
-   ${before?"Son yenilənmə kickoff-dan əvvəldir.":
-   "Tarixi pre-match versiyası təsdiqlənməyib."}</p>
-   <pre>${esc(JSON.stringify(p,null,2))}</pre>`;
-  status("BSD prediction yükləndi.");
+    <p>Yenilənmə: ${esc(localTime(p.updated_at))}</p>
+    <p class="${before?"green":"yellow"}">
+    ${before?"Vaxtı uyğun pre-match qeydidir.":
+    "Tarixi pre-match versiyası təsdiqlənməyib."}</p>
+    <div class="grid">
+    ${display.map(([name,v])=>
+    `<div class="metric"><span>${esc(name)}</span>
+    <strong>${prob(v)===null?"—":pct(Number(v))}</strong>
+    </div>`).join("")}
+    </div>
+    <h3>Official BSD Recommendations</h3>
+    <pre>${esc(JSON.stringify(r,null,2))}</pre>`;
+
+  status("BSD proqnozu yükləndi.");
  });
 }
 
-function book(r){return String(r.bookmaker_name??r.bookmaker_slug??r.bookmaker_id??"Naməlum")}
+function book(r){
+ return String(r.bookmaker_name??
+ r.bookmaker_slug??r.bookmaker_id??"Naməlum");
+}
+
 function validQuote(r,type){
  const kickoff=time(marketEvent?.event_date);
  const stamp=time(r[type+"_at"]);
- return r.is_live===false&&validOdds(r[type+"_decimal_odds"])&&
-  Number.isFinite(kickoff)&&Number.isFinite(stamp)&&stamp<kickoff;
+
+ return r.is_live===false&&
+ validOdds(r[type+"_decimal_odds"])&&
+ Number.isFinite(kickoff)&&
+ Number.isFinite(stamp)&&stamp<kickoff;
 }
 
 async function loadMarket(){
  await run(async()=>{
   const id=$("marketId").value.trim();
-  if(!validId(id))throw new Error("Event ID düzgün deyil.");
+  if(!validId(id))throw Error("Event ID düzgün deyil.");
+
   status("Tarixi əmsallar yüklənir...");
-  marketEvent=await request("event",{id});
-  marketData=requireComplete(await request("historical_odds",{id}));
-  marketRows=rows(marketData);
+
+  const event=await request("event",{id});
+  const data=requireComplete(
+   await request("historical_odds",{id})
+  );
+
+  if(String(event.id)!==id)
+   throw Error("Event ID uyğun deyil.");
+
+  marketEvent=event;
+  marketData=data;
+  marketRows=rows(data);
+
   $("marketName").textContent=
-   (marketEvent.home_team??"")+" — "+(marketEvent.away_team??"")+
-   " | "+localTime(marketEvent.event_date);
+   (event.home_team??"")+" — "+(event.away_team??"")+
+   " | "+localTime(event.event_date);
+
   $("oddsCount").textContent=marketRows.length;
   $("bookCount").textContent=new Set(marketRows.map(book)).size;
-  $("openingCount").textContent=marketRows.filter(r=>validQuote(r,"opening")).length;
-  $("closingCount").textContent=marketRows.filter(r=>validQuote(r,"closing")).length;
-  $("marketRaw").textContent=JSON.stringify(marketData,null,2);
+  $("openingCount").textContent=
+   marketRows.filter(r=>validQuote(r,"opening")).length;
+  $("closingCount").textContent=
+   marketRows.filter(r=>validQuote(r,"closing")).length;
+
+  $("marketRaw").textContent=JSON.stringify(data,null,2);
+
   fillSelect("bookFilter",marketRows.map(book),"Bütün bukmekerlər");
   fillSelect("marketFilter",marketRows.map(r=>r.market),"Bütün bazarlar");
-  renderOdds();renderMargins();
+
+  renderOdds();
+  renderMargins();
+
   status("Tarixi əmsallar: "+marketRows.length+" qeyd.");
  });
 }
 
 function fillSelect(id,values,label){
  $(id).replaceChildren(new Option(label,"all"));
- [...new Set(values.filter(Boolean))].sort().forEach(v=>
-  $(id).add(new Option(v,v)));
+ [...new Set(values.filter(Boolean))].sort()
+ .forEach(v=>$(id).add(new Option(v,v)));
 }
 
 function renderOdds(){
- const b=$("bookFilter").value,m=$("marketFilter").value;
+ const b=$("bookFilter").value;
+ const m=$("marketFilter").value;
+
  const filtered=marketRows.filter(r=>
-  (b==="all"||book(r)===b)&&(m==="all"||r.market===m));
- $("oddsRows").innerHTML=filtered.map(r=>{
-  const o=validQuote(r,"opening")?Number(r.opening_decimal_odds):null;
-  const c=validQuote(r,"closing")?Number(r.closing_decimal_odds):null;
-  const change=o!==null&&c!==null?(c/o-1)*100:null;
-  return `<tr>
-   <td>${esc(book(r))}</td>
-   <td>${esc(r.market)}</td>
-   <td>${esc(r.outcome_name??r.outcome)}</td>
-   <td>${esc(r.line)}</td>
-   <td>${o??"—"}</td><td>${c??"—"}</td>
-   <td class="${change===null?"muted":change<0?"green":change>0?"red":""}">
-   ${change===null?"—":pct(change)}</td>
-   <td>${c===null?"—":esc(localTime(r.closing_at))}</td>
-  </tr>`;
- }).join("")||'<tr><td colspan="8">Məlumat yoxdur.</td></tr>';
+ (b==="all"||book(r)===b)&&
+ (m==="all"||r.market===m));
+
+ const data=filtered.map(r=>{
+  const o=validQuote(r,"opening")
+   ?Number(r.opening_decimal_odds):null;
+
+  const c=validQuote(r,"closing")
+   ?Number(r.closing_decimal_odds):null;
+
+  return [
+   book(r),r.market,r.outcome_name??r.outcome,
+   r.line,o,c,
+   o!==null&&c!==null?pct((c/o-1)*100):"—",
+   c===null?"—":localTime(r.closing_at)
+  ];
+ });
+
+ tableInto("oddsTable",
+ ["Bukmeker","Bazar","Seçim","Xətt","Açılış",
+ "Bağlanış","Dəyişiklik","Bağlanış vaxtı"],data);
 }
 
 $("bookFilter").onchange=renderOdds;
@@ -555,31 +745,47 @@ $("marketFilter").onchange=renderOdds;
 
 function renderMargins(){
  const groups=new Map();
+
  for(const r of marketRows){
   if(r.market!=="1x2"||!validQuote(r,"closing"))continue;
+
   const outcome=String(r.outcome).toUpperCase();
   if(!["HOME","DRAW","AWAY"].includes(outcome))continue;
+
   const key=String(r.bookmaker_id??r.bookmaker_slug??book(r));
-  if(!groups.has(key))groups.set(key,{name:book(r),quotes:{}});
+
+  if(!groups.has(key))
+   groups.set(key,{name:book(r),quotes:{}});
+
   const g=groups.get(key);
+
   if(!g.quotes[outcome])g.quotes[outcome]=[];
   g.quotes[outcome].push(r);
  }
+
  const result=[];
+
  for(const g of groups.values()){
   const q=["HOME","DRAW","AWAY"].map(k=>g.quotes[k]||[]);
   if(q.some(a=>a.length!==1))continue;
+
   const records=q.map(a=>a[0]);
   const times=records.map(r=>time(r.closing_at));
+
   if(Math.max(...times)-Math.min(...times)>300000)continue;
+
   const inverse=records.map(r=>1/Number(r.closing_decimal_odds));
   const sum=inverse.reduce((a,b)=>a+b,0);
-  result.push(`<tr><td>${esc(g.name)}</td>
-   <td>${pct((sum-1)*100)}</td>
-   ${inverse.map(v=>`<td>${pct(v/sum*100)}</td>`).join("")}</tr>`);
+
+  result.push([
+   g.name,
+   pct((sum-1)*100),
+   ...inverse.map(v=>pct(v/sum*100))
+  ]);
  }
- $("marginRows").innerHTML=result.join("")||
- '<tr><td colspan="5">Tam və uyğun vaxtlı 1X2 dəsti yoxdur.</td></tr>';
+
+ tableInto("marginTable",
+ ["Bukmeker","Marja","HOME","DRAW","AWAY"],result);
 }
 
 async function collectHistory(){
@@ -587,48 +793,430 @@ async function collectHistory(){
   const start=Date.parse($("startDate").value+"T00:00:00Z");
   const end=Date.parse($("endDate").value+"T00:00:00Z");
   const days=(end-start)/86400000+1;
+
   if(!Number.isInteger(days)||days<1||days>31)
-   throw new Error("1–31 günlük düzgün tarix intervalı seç.");
-  stopHistory=false;historyData=[];
-  $("historyRows").innerHTML="";
+   throw Error("1–31 günlük tarix intervalı seç.");
+
+  stopHistory=false;
+  historyData=[];
+
+  const matchIds=new Set();
+  const predIds=new Set();
+  const report=[];
+
+  let completed=0;
+  let failed=0;
+
   $("progressBar").style.width="0%";
   $("historyDays").textContent="0";
   $("historyMatches").textContent="0";
   $("historyPredictions").textContent="0";
-  const matchIds=new Set(),predIds=new Set();
-  let completed=0,failed=0;
+
   for(let i=0;i<days;i++){
    if(stopHistory)break;
-   const date=new Date(start+i*86400000).toISOString().slice(0,10);
+
+   const date=new Date(start+i*86400000)
+    .toISOString().slice(0,10);
+
    $("historyStatus").textContent=date+" yüklənir...";
+
    try{
-    const e=requireComplete(await request("all_events",{date}));
-    const p=requireComplete(await request("all_predictions",{date}));
-    const er=rows(e),pr=rows(p);
+    const e=requireComplete(
+     await request("all_events",{date})
+    );
+
+    const p=requireComplete(
+     await request("all_predictions",{date})
+    );
+
+    const er=rows(e);
+    const pr=rows(p);
+
     historyData.push({date,events:er,predictions:pr});
-    er.forEach(r=>{if(r.id!=null)matchIds.add(String(r.id))});
-    pr.forEach((r,j)=>predIds.add(String(r.id??date+":"+j)));
+
+    er.forEach(r=>{
+     if(r.id!=null)matchIds.add(String(r.id));
+    });
+
+    pr.forEach((r,j)=>{
+     predIds.add(String(r.id??date+":"+j));
+    });
+
     completed++;
-    $("historyRows").insertAdjacentHTML("beforeend",
-     `<tr><td>${date}</td><td>${er.length}</td>
-      <td>${pr.length}</td><td class="green">OK</td></tr>`);
+    report.push([date,er.length,pr.length,"OK"]);
+
    }catch(e){
     failed++;
     historyData.push({date,error:e.message});
-    $("historyRows").insertAdjacentHTML("beforeend",
-     `<tr><td>${date}</td><td>—</td><td>—</td>
-      <td class="red">${esc(e.message)}</td></tr>`);
+    report.push([date,"—","—",e.message]);
    }
+
    $("historyDays").textContent=completed;
    $("historyMatches").textContent=matchIds.size;
    $("historyPredictions").textContent=predIds.size;
    $("progressBar").style.width=((i+1)/days*100)+"%";
-   await new Promise(resolve=>setTimeout(resolve,500));
+
+   tableInto("historyTable",
+    ["Tarix","Oyunlar","Proqnozlar","Status"],report);
+
+   await new Promise(r=>setTimeout(r,500));
   }
+
   const message=(stopHistory?"Dayandırıldı":"Yükləmə bitdi")+
    " • "+completed+" uğurlu gün • "+failed+" xətalı gün";
+
   $("historyStatus").textContent=message;
   status(message);
+ });
+}
+
+function settled(e){
+ return e.status==="finished"&&
+ e.period==="FT"&&
+ e.extra_time_score==null&&
+ e.penalty_shootout==null&&
+ [e.home_score,e.away_score]
+ .every(v=>Number.isInteger(v)&&v>=0);
+}
+
+function selections(p,e){
+ if(!settled(e))return [];
+
+ const m=p.markets||{};
+ const r=p.recommendations||{};
+ const h=e.home_score;
+ const a=e.away_score;
+ const t=h+a;
+ const out=[];
+
+ function add(market,choice,q,hit,signal){
+  if(q===null)return;
+  out.push({
+   market,
+   choice,
+   q,
+   hit:Number(hit),
+   signal:typeof signal==="boolean"?String(signal):"—",
+   league:p.event?.league_name||e.league_name||"Naməlum"
+  });
+ }
+
+ const v=m.match_result||{};
+ const probs=[v.prob_home,v.prob_draw,v.prob_away].map(prob);
+ const names=["H","D","A"];
+
+ if(probs.every(x=>x!==null)&&
+ Math.abs(probs.reduce((a,b)=>a+b,0)-1)<=.002){
+
+  const i=probs.indexOf(Math.max(...probs));
+
+  if(probs.filter(x=>x===probs[i]).length===1){
+   add(
+    "1X2",names[i],probs[i],
+    names[i]===(h>a?"H":h<a?"A":"D"),
+    r.favorite===names[i]?r.bet_favorite:undefined
+   );
+  }
+ }
+
+ for(const n of [15,25,35]){
+  const q=prob(m.over_under?.["prob_over_"+n]);
+
+  if(q!==null&&q!==.5){
+   add(
+    "O/U "+n/10,
+    q>.5?"OVER":"UNDER",
+    Math.max(q,1-q),
+    q>.5?t>n/10:t<n/10,
+    q>.5?r["over_"+n]:undefined
+   );
+  }
+ }
+
+ const q=prob(m.btts?.prob_yes);
+
+ if(q!==null&&q!==.5){
+  add(
+   "BTTS",
+   q>.5?"YES":"NO",
+   Math.max(q,1-q),
+   q>.5?h>0&&a>0:!(h>0&&a>0),
+   q>.5?r.btts:undefined
+  );
+ }
+
+ return out;
+}
+
+const headers=[
+ "Qrup","Seçim","Doğru","Səhv",
+ "Dəqiqlik","Orta ehtimal","Brier"
+];
+
+function statsRow(label,a){
+ const n=a.length;
+ const w=a.reduce((s,x)=>s+x.hit,0);
+
+ return [
+  label,n,w,n-w,
+  n?pct(w/n*100):"—",
+  n?pct(a.reduce((s,x)=>s+x.q,0)/n*100):"—",
+  n?(a.reduce((s,x)=>s+(x.q-x.hit)**2,0)/n)
+   .toFixed(4):"—"
+ ];
+}
+
+function groups(a,key){
+ return [...new Set(a.map(x=>x[key]))].sort()
+ .map(k=>statsRow(k,a.filter(x=>x[key]===k)));
+}
+
+$("historyImport").onchange=async ev=>{
+ try{
+  const file=ev.target.files[0];
+  if(!file)return;
+
+  const d=JSON.parse(await file.text());
+
+  if(!Array.isArray(d)||
+   !d.every(x=>x&&typeof x==="object"&&
+   (x.error||(Array.isArray(x.events)&&
+   Array.isArray(x.predictions))))){
+
+   throw Error("Tarixi JSON formatı uyğun deyil.");
+  }
+
+  historyData=d;
+  status("Tarixi JSON idxal edildi: "+d.length+" gün");
+  runBacktest();
+
+ }catch(e){
+  status("IMPORT ERROR: "+e.message);
+ }
+};
+
+function runBacktest(){
+ if(!historyData.length){
+  status("Əvvəl tarixi JSON idxal et.");
+  return;
+ }
+
+ const em=new Map();
+ const pm=new Map();
+ const conflicts=new Set();
+
+ for(const d of historyData){
+  for(const e of d.events||[]){
+   if(!validId(e.id))continue;
+   const k=String(e.id);
+
+   if(em.has(k)&&
+    JSON.stringify(em.get(k))!==JSON.stringify(e))
+    conflicts.add(k);
+
+   em.set(k,e);
+  }
+
+  for(const p of d.predictions||[]){
+   const k=eventId(p);
+   if(!validId(k))continue;
+
+   if(pm.has(k)&&
+    JSON.stringify(pm.get(k))!==JSON.stringify(p))
+    conflicts.add(k);
+
+   pm.set(k,p);
+  }
+ }
+
+ let a=[];
+ let strict=0;
+ let audit=0;
+ let missing=0;
+ let used=0;
+
+ const mode=$("cohort").value;
+
+ for(const [k,p] of pm){
+  const e=em.get(k);
+
+  if(!e||conflicts.has(k)||!settled(e)){
+   missing++;
+   continue;
+  }
+
+  const ok=eligible(p,e);
+
+  if(ok)strict++;
+  else audit++;
+
+  if(ok!==(mode==="strict"))continue;
+
+  const z=selections(p,e);
+  if(z.length)used++;
+  a.push(...z);
+ }
+
+ $("testSummary").textContent=
+  "Vaxtı uyğun: "+strict+
+  " | Təsdiqlənməmiş: "+audit+
+  " | Xaric: "+missing+
+  " | Test matçları: "+used+
+  " | Seçimlər: "+a.length;
+
+ tableInto("testTable",headers,[
+  statsRow("Bütün seçimlər",a),
+  ...groups(a,"market"),
+  ...groups(a.filter(x=>x.signal!=="—"),"signal")
+ ]);
+
+ tableInto("leagueTable",headers,
+  groups(a,"league").filter(x=>x[1]>=30));
+
+ $("calLabel").textContent=
+  mode==="strict"
+  ?"Vaxtı uyğun tarixi nümunə"
+  :"TƏSDİQLƏNMƏMİŞ ARXİV AUDİTİ";
+
+ tableInto("calTable",headers,
+  [0,10,20,30,40,50,60,70,80,90].map(k=>
+   statsRow(
+    k+"–"+(k+10)+"%",
+    a.filter(x=>x.q>=k/100&&
+    (k===90?x.q<=1:x.q<(k+10)/100))
+   )
+  )
+ );
+
+ status("Backtest hesablaması tamamlandı.");
+}
+
+$("cohort").onchange=runBacktest;
+
+let forwardData=[];
+
+try{
+ const v=JSON.parse(
+  localStorage.getItem("bsd-prematch-forward-v12")||"[]"
+ );
+
+ if(Array.isArray(v))forwardData=v;
+}catch{}
+
+function saveForward(d){
+ localStorage.setItem(
+  "bsd-prematch-forward-v12",
+  JSON.stringify(d)
+ );
+
+ forwardData=d;
+ renderForward();
+}
+
+function renderForward(){
+ const a=forwardData.flatMap(x=>x.result||[]);
+
+ $("forwardSummary").textContent=
+  "Saxlanmış matçlar: "+forwardData.length+
+  " | Qiymətləndirilmiş: "+
+  forwardData.filter(x=>x.result?.length).length+
+  " | ROI: —";
+
+ tableInto("forwardTable",headers,[
+  statsRow("Forward Test",a),
+  ...groups(a,"market")
+ ]);
+}
+
+async function captureForward(){
+ await run(async()=>{
+  const date=$("forwardDate").value;
+  if(!date)throw Error("Tarix seç.");
+
+  status("Oyunöncəsi proqnozlar saxlanılır...");
+
+  const e=rows(requireComplete(
+   await request("all_events",{date})
+  ));
+
+  const p=rows(requireComplete(
+   await request("all_predictions",{date})
+  ));
+
+  const stamp=new Date().toISOString();
+  const d=forwardData.slice();
+  const ids=new Set(d.map(x=>x.id));
+
+  for(const x of e){
+   const id=String(x.id);
+   const matches=p.filter(y=>eventId(y)===id);
+
+   if(!validId(id)||
+    ids.has(id)||
+    category(x)!=="upcoming"||
+    time(stamp)>=time(x.event_date)||
+    matches.length!==1||
+    !eligible(matches[0],x)||
+    time(matches[0].updated_at)>time(stamp))
+    continue;
+
+   d.push({
+    id,
+    captured_at:stamp,
+    event:x,
+    prediction:matches[0]
+   });
+
+   ids.add(id);
+  }
+
+  const added=d.length-forwardData.length;
+
+  saveForward(d);
+
+  status("Yeni snapshot: "+added+"; cəmi "+d.length);
+ });
+}
+
+async function resolveForward(){
+ await run(async()=>{
+  const d=forwardData.slice();
+  let errors=0;
+
+  for(let i=0;i<d.length;i++){
+   const x=d[i];
+
+   if(x.result||time(x.event.event_date)>Date.now())
+    continue;
+
+   try{
+    const e=await request("event",{id:x.id});
+
+    if(String(e.id)===x.id&&
+     time(e.event_date)===time(x.event.event_date)&&
+     settled(e)){
+
+     const result=selections(x.prediction,e);
+
+     if(result.length){
+      d[i]={
+       ...x,
+       result,
+       resolved_at:new Date().toISOString()
+      };
+
+      saveForward(d.slice());
+     }
+    }
+   }catch{
+    errors++;
+   }
+
+   await new Promise(r=>setTimeout(r,300));
+  }
+
+  renderForward();
+  status("Nəticələr yoxlandı. API xətaları: "+errors);
  });
 }
 
@@ -637,26 +1225,36 @@ async function loadDiagnostics(){
   const mode=$("mode").value;
   const id=$("eventId").value.trim();
   const params={};
+
   if(["all_predictions","all_events","predictions","events"].includes(mode)){
    params.date=$("date").value;
-   if(["predictions","events"].includes(mode))params.limit="50";
+   if(["predictions","events"].includes(mode))
+    params.limit="50";
   }else if(mode!=="live"){
-   if(!validId(id))throw new Error("Event ID daxil et.");
+   if(!validId(id))throw Error("Event ID daxil et.");
    params.id=id;
   }
+
   $("apiStatus").textContent="...";
   $("total").textContent="—";
   $("received").textContent="—";
   $("raw").textContent="Yüklənir...";
   lastJSON="";
+
   try{
    const d=await request(mode,params);
+
    lastJSON=JSON.stringify(d,null,2);
    $("raw").textContent=lastJSON;
-   $("apiStatus").textContent=d.complete===false?"PARTIAL":"OK";
+
+   $("apiStatus").textContent=
+    d.complete===false?"PARTIAL":"OK";
+
    $("total").textContent=d.count??"—";
    $("received").textContent=d.received??rows(d).length;
+
    status("BSD API cavabı alındı.");
+
   }catch(e){
    $("apiStatus").textContent="ERROR";
    $("raw").textContent=e.message;
@@ -666,25 +1264,45 @@ async function loadDiagnostics(){
 }
 
 async function copyJSON(){
- if(!lastJSON){status("Əvvəl API testini işə sal.");return}
+ if(!lastJSON){
+  status("Əvvəl API testini işə sal.");
+  return;
+ }
+
  try{
   await navigator.clipboard.writeText(lastJSON);
   status("JSON kopyalandı.");
- }catch{status("RAW JSON mətnini əl ilə kopyala.")}
+ }catch{
+  status("RAW JSON mətnini əl ilə kopyala.");
+ }
 }
 
 function exportJSON(data,name){
  if(!data||(Array.isArray(data)&&!data.length)){
-  status("İxrac üçün məlumat yoxdur.");return;
+  status("İxrac üçün məlumat yoxdur.");
+  return;
  }
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
- a.href=url;a.download=name+"-"+today+".json";
- document.body.appendChild(a);a.click();a.remove();
+
+ a.href=url;
+ a.download=name+"-"+today+".json";
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
  setTimeout(()=>URL.revokeObjectURL(url),1000);
  status("JSON ixracı başladıldı.");
 }
+
+renderForward();
 
 </script>
 </body>
