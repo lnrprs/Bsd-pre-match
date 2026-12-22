@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BSD Pre-Match Intelligence 1.7</title>
+<title>BSD Pre-Match Intelligence 1.8</title>
 <style>
 :root{
  color-scheme:dark;
@@ -124,7 +124,7 @@ pre{
 
 <h1>BSD / PRE-MATCH INTELLIGENCE</h1>
 <div class="subtitle">
- BETA 1.7 — MULTI-MARKET VALUE ENGINE
+ BETA 1.8 — PARALLEL STRATEGY INTELLIGENCE
 </div>
 
 <div class="tabs">
@@ -2448,7 +2448,22 @@ async function m17scan(){await run(async()=>{m17stop=false;vstop=false;m17rows=[
 async function m17resolve(){await run(async()=>{m17stop=false;let errors=0;for(const x of m17.slice()){if(m17stop)break;if(x.result||time(x.event.event_date)>Date.now())continue;try{const e=await request('event',{id:x.id});if(String(e.id)!==x.id||time(e.event_date)!==time(x.event.event_date)||!settled(e))continue;let c=null;if(x.pick.market.startsWith('Corners ')){const d=await request('stats',{id:x.id}),h=d.stats?.home?.corner_kicks,a=d.stats?.away?.corner_kicks;if(String(d.event_id)!==x.id||![h,a].every(v=>Number.isInteger(v)&&v>=0))continue;c=h+a;}const result=smGrade(x.pick,e,c);if(result)m17save(m17.map(y=>y.id===x.id?{...y,result,final_event:e,final_corners:c,resolved_at:new Date().toISOString()}:y));}catch(err){errors++;}finally{await new Promise(r=>setTimeout(r,1000));}}$('m17status').textContent='Validation ended | Errors: '+errors;});}
 m17render();status('BSD Beta 1.7 — Multi-Market Value ready.');
 
+const P18KEY='bsd-parallel-v18';
+const p18rules=[55,60,65,70];
+let p18={matches:{},picks:[]},p18stop=false,p18blocked=false;
+try{const raw=localStorage.getItem(P18KEY);if(raw){const a=JSON.parse(raw);if(!a.matches||!Array.isArray(a.picks))throw Error('Invalid archive');p18=a;}}catch(e){p18blocked=true;}
+const p18button=document.createElement('button');p18button.dataset.tab='parallel18';p18button.textContent='PARALLEL STRATEGY';p18button.onclick=()=>showTab('parallel18');document.querySelector('.tabs').append(p18button);
+document.querySelector('main').insertAdjacentHTML('beforeend',`<section id="parallel18" class="tab"><div class="panel"><h2>Parallel Strategy Intelligence</h2><div class="controls"><input type="date" id="p18date"><button class="primary" onclick="p18scan()">SCAN & CAPTURE</button><button class="primary" onclick="p18resolve()">VALIDATE RESULTS</button><button onclick="p18stop=true;vstop=true">STOP</button><button onclick="exportJSON(p18,'bsd-parallel-v18')">EXPORT JSON</button></div><div class="note">A 55%, B 60%, C 65%, D 70%. EV &gt; 0; 30 min; DNB və exchange xaric. İlk uğurlu matç skanı dörd strategiya üçün sabitdir. Hər strategiyada maksimum 100 seçim, 1 virtual vahid. Əhatə: uğurlu oyunöncəsi skanlar üzrə. Real mərc yoxdur. Strategiyalar korrelyasiyalıdır. Manual test.</div><p id="p18status"></p><div class="tablewrap" id="p18summary"></div></div><div class="panel"><h3>Virtual snapshots</h3><div class="tablewrap" id="p18rows"></div></div></section>`);
+$('p18date').value=today;
+function p18render(){const den=Object.keys(p18.matches).length;tableInto('p18summary',['Strategy','Captured','Resolved / 100','Pending','Wins','Losses','Accuracy','Avg odds (resolved)','Brier','Profit','ROI','Coverage'],p18rules.map((n,i)=>{const a=p18.picks.filter(x=>x.rule===n),d=a.filter(x=>[0,1].includes(x.result?.hit)),w=d.reduce((s,x)=>s+x.result.hit,0),profit=d.reduce((s,x)=>s+(x.result.hit?x.quote.odds-1:-1),0);return ['ABCD'[i]+' '+n+'%+',a.length,d.length+' / 100',a.length-d.length,w,d.length-w,d.length?pct(100*w/d.length):'—',d.length?(d.reduce((s,x)=>s+x.quote.odds,0)/d.length).toFixed(3):'—',d.length?(d.reduce((s,x)=>s+(x.pick.q-x.result.hit)**2,0)/d.length).toFixed(4):'—',profit.toFixed(2),d.length?pct(100*profit/d.length):'—',den?pct(100*a.length/den):'—'];}));tableInto('p18rows',['Strategy','ID','Match','Market','Choice','Probability','Book','Odds','EV','Captured','Result'],p18.picks.map(x=>[x.rule+'%+',x.id,x.event.home_team+' — '+x.event.away_team,x.pick.market,x.pick.choice,pct(x.pick.q*100),x.quote.book,x.quote.odds,pct(x.quote.ev*100),localTime(x.captured_at),x.result?(x.result.hit?'WIN':'LOSS'):'PENDING']));}
+function p18save(next){if(p18blocked)throw Error('Archive unreadable; export/backup required');localStorage.setItem(P18KEY,JSON.stringify(next));p18=next;p18render();}
+function p18select(candidates,n){return candidates.filter(x=>x.pick.q>=n/100&&x.quote.ev>0&&!/exchange|betfair/i.test(x.quote.book)).sort((a,b)=>b.quote.ev-a.quote.ev||b.pick.q-a.pick.q||a.pick.label.localeCompare(b.pick.label)||a.quote.book.localeCompare(b.quote.book))[0];}
+async function p18scan(){await run(async()=>{if(p18blocked)throw Error('Archive unreadable');p18stop=false;vstop=false;const d=await smLoad($('p18date').value);let errors=0,added=0,checked=0;for(const {event:e,prediction:p} of d.items){if(p18stop||p18rules.every(n=>p18.picks.filter(x=>x.rule===n).length>=100))break;const id=String(e.id);if(p18.matches[id])continue;$('p18status').textContent='Checking '+id;try{const rs=await vFetch(id);if(p18stop)break;const stamp=new Date().toISOString();if(!eligible(p,e)||time(p.updated_at)>time(stamp)||time(stamp)>=time(e.event_date))continue;const candidates=smCandidates(p,e,false).flatMap(pick=>vQuotes(pick,rs,stamp,30,'all',{}).map(quote=>({pick,quote})));const fresh=[];for(const rule of p18rules){if(p18.picks.filter(x=>x.rule===rule).length>=100)continue;const best=p18select(candidates,rule);if(best)fresh.push({id,rule,event:e,prediction:p,...best,captured_at:stamp});}p18save({matches:{...p18.matches,[id]:{kickoff:e.event_date,captured_at:stamp,quotes:candidates.length}},picks:[...p18.picks,...fresh]});added+=fresh.length;checked++;}catch(err){errors++;$('p18status').textContent=err.message;}await new Promise(r=>setTimeout(r,500));}$('p18status').textContent=`${p18stop?'Stopped':'Completed'} | Upcoming: ${d.total} | New scanned: ${checked} | New virtual picks: ${added} | Errors: ${errors}`;});}
+async function p18resolve(){await run(async()=>{p18stop=false;let errors=0;const ids=[...new Set(p18.picks.filter(x=>!x.result&&time(x.event.event_date)<=Date.now()).map(x=>x.id))];for(const id of ids){if(p18stop)break;$('p18status').textContent='Validating '+id;try{const e=await request('event',{id});const pending=p18.picks.filter(x=>x.id===id&&!x.result&&time(x.event.event_date)===time(e.event_date));if(String(e.id)!==id||!settled(e)||!pending.length)continue;let c=null;if(pending.some(x=>x.pick.market.startsWith('Corners '))){try{const s=await request('stats',{id}),h=s.stats?.home?.corner_kicks,a=s.stats?.away?.corner_kicks;if(String(s.event_id)===id&&[h,a].every(v=>Number.isInteger(v)&&v>=0))c=h+a;}catch(err){errors++;}}const next=p18.picks.map(x=>{if(!pending.includes(x))return x;const result=smGrade(x.pick,e,c);return result?{...x,result,final_event:e,final_corners:c,resolved_at:new Date().toISOString()}:x;});p18save({...p18,picks:next});}catch(err){errors++;}await new Promise(r=>setTimeout(r,500));}$('p18status').textContent=`${p18stop?'Stopped':'Validation completed'} | Errors: ${errors}`;});}
+p18render();status('BSD Beta 1.8 — Parallel Strategy ready.');
+
 </script>
 </body>
 </html>
+10
 10
