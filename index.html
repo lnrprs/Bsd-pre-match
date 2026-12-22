@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="az">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BSD Pre-Match Intelligence 1.3</title>
+<title>BSD Pre-Match Intelligence 1.4</title>
 <style>
 :root{
  color-scheme:dark;
@@ -125,7 +124,7 @@ pre{
 
 <h1>BSD / PRE-MATCH INTELLIGENCE</h1>
 <div class="subtitle">
- BETA 1.3 — ADVANCED INTELLIGENCE
+ BETA 1.4 — ADVANCED INTELLIGENCE + CORNERS FORWARD TEST
 </div>
 
 <div class="tabs">
@@ -136,6 +135,7 @@ pre{
  <button data-tab="calibration">PROBABILITY INTELLIGENCE</button>
  <button data-tab="advanced">ADVANCED INTELLIGENCE</button>
  <button data-tab="corners">CORNERS INTELLIGENCE</button>
+ <button data-tab="cf">CORNERS FORWARD TEST</button>
  <button data-tab="forward">FORWARD TEST</button>
  <button data-tab="value">VALUE & ROI</button>
  <button data-tab="diagnostics">API DIAGNOSTICS</button>
@@ -457,7 +457,7 @@ pre{
 
  <div class="progress"><div id="cornerProgress"></div></div>
 
- <p id="cornerStatus">Ready</p>
+ <p id="cornerStatus">Ready</p><p id="cornerRemaining"></p>
 
 </div>
 
@@ -474,6 +474,7 @@ pre{
 
 </section>
 
+<section id="cf" class="tab"><div class="panel"><h2>Corners Forward Test</h2><div class="controls"><input type="date" id="cfDate"><button class="primary" onclick="cfCapture()">CAPTURE PRE-MATCH</button><button class="primary" onclick="cfResolve()">VALIDATE RESULTS</button><button onclick="cfStop=true">STOP</button><button onclick="exportJSON(cfData,'bsd-corners-forward')">EXPORT JSON</button><input type="file" id="cfImport" accept=".json"></div><div class="note">İlk oyunöncəsi snapshot saxlanılır. Hədəf: 100 nəticəsi təsdiqlənmiş fərqli matç. Arxivdən ayrıdır. Yoxlama düymə ilə aparılır; 24/7 avtomatik deyil. ROI hesablanmır.</div><p id="cfSummary"></p><p id="cfStatus"></p></div><div class="panel"><h3>Probability Intelligence</h3><div class="tablewrap" id="cfThresholds"></div></div><div class="panel"><h3>Market Performance</h3><div class="tablewrap" id="cfMarkets"></div></div><div class="panel"><h3>Snapshots</h3><div class="tablewrap" id="cfRows"></div></div></section>
 <section id="forward" class="tab">
 
 <div class="panel">
@@ -1614,7 +1615,7 @@ $("historyImport").onchange=async ev=>{
    throw Error("Tarixi JSON formatı uyğun deyil.");
   }
 
-  historyData=d;
+  historyData=d; renderCorners();
 
   status("Tarixi JSON idxal edildi: "+d.length+" gün");
 
@@ -1848,7 +1849,7 @@ function runAdvanced(){
   baseline
  );
 
- status("Beta 1.3 Advanced Analysis completed.");
+ status("Beta 1.4 Advanced Analysis completed.");
 }
 
 [
@@ -1863,7 +1864,7 @@ function runAdvanced(){
 function exportAdvanced(){
 
  exportJSON({
-  version:"1.3",
+  version:"1.4",
   cohort:$("advCohort").value,
   threshold:Number($("advThreshold").value),
   eligible_matches:advancedMatchCount,
@@ -1871,7 +1872,11 @@ function exportAdvanced(){
  },"bsd-advanced-analysis");
 }
 
+function cornerCandidates(){return archive().records.filter(x=>[85,95,105].some(n=>prob(x.prediction.markets?.corners?.["prob_over_"+n])!==null));}
 function renderCorners(){
+ const pool=cornerCandidates();
+ const remaining=pool.filter(x=>cornerData[x.id]?.kickoff!==x.event.event_date).length;
+ $("cornerRemaining").textContent=historyData.length?`Eligible: ${pool.length} | Completed: ${pool.length-remaining} | Remaining: ${remaining}`:"Historical JSON idxal et.";
 
  const entries=Object.entries(cornerData);
 
@@ -1921,19 +1926,18 @@ async function collectCorners(){
    )
   );
 
-  const candidates=archive().records.filter(x=>
-   x.prediction.markets?.corners&&
+  const candidates=cornerCandidates().filter(x=>
    cornerData[x.id]?.kickoff!==x.event.event_date
   ).slice(0,limit);
 
   if(!candidates.length){
 
-   status("Yeni Corners matçı tapılmadı.");
+   $("cornerStatus").textContent="COMPLETE | Processed: 0 | Errors: 0"; renderCorners(); status("Yeni Corners matçı tapılmadı.");
 
    return;
   }
 
-  stopCorners=false;
+  stopCorners=false; status("Corners collection started.");
 
   let completed=0;
   let errors=0;
@@ -2030,16 +2034,16 @@ $("cornerImport").onchange=async ev=>{
 
    if(
     validId(id)&&
-    x.valid===true&&
+    x&&((x.valid===false&&x.home===null&&x.away===null&&x.total===null)|| (x.valid===true&&
     Number.isInteger(x.home)&&
     Number.isInteger(x.away)&&
     x.home>=0&&
     x.away>=0&&
-    x.total===x.home+x.away&&
+    x.total===x.home+x.away))&&
     Number.isFinite(time(x.kickoff))
    ){
 
-    cornerData[id]=x;
+    if(cornerData[id]?.valid!==true||x.valid===true)cornerData[id]=x;
    }
   }
 
@@ -2358,11 +2362,25 @@ function exportJSON(data,name){
  status("JSON ixracı başladıldı.");
 }
 
+
+const CFKEY="bsd-corners-forward-v14";
+let cfData=[],cfStop=false;
+try{const d=JSON.parse(localStorage.getItem(CFKEY)||"[]");if(Array.isArray(d))cfData=d;}catch(e){status("Corners forward storage error: "+e.message);}
+$("cfDate").value=today;
+function cfPicks(p){return [85,95,105].flatMap(n=>{const q=prob(p.markets?.corners?.["prob_over_"+n]);return q===null||q===.5?[]:[{market:"Corners "+n/10,line:n/10,choice:q>.5?"OVER":"UNDER",q:Math.max(q,1-q)}];});}
+function cfSave(d){localStorage.setItem(CFKEY,JSON.stringify(d));cfData=d;cfRender();}
+function cfRender(){const done=cfData.filter(x=>x.result&&Number.isInteger(x.result.total));const a=done.flatMap(x=>cfPicks(x.prediction).map(p=>({...p,id:x.id,hit:Number(p.choice==="OVER"?x.result.total>p.line:x.result.total<p.line),push:false})));$("cfSummary").textContent=`Captured: ${cfData.length} | Resolved: ${done.length} / 100 | Pending: ${cfData.length-done.length} | Remaining target: ${Math.max(0,100-done.length)}`;tableInto("cfThresholds",headers,cumulative(a,done.length));tableInto("cfMarkets",headers,grouped(a,x=>x.market+" / "+x.choice,done.length));tableInto("cfRows",["ID","Match","Captured","Kickoff","Total","Status"],cfData.map(x=>[x.id,x.event.home_team+" — "+x.event.away_team,localTime(x.captured_at),localTime(x.event.event_date),x.result?.total,x.result?"RESOLVED":"PENDING"]));}
+async function cfCapture(){await run(async()=>{const date=$("cfDate").value;if(!date)throw Error("Tarix seç");const es=rows(requireComplete(await request("all_events",{date})));const ps=rows(requireComplete(await request("all_predictions",{date})));const stamp=new Date().toISOString(),d=cfData.slice(),ids=new Set(d.map(x=>String(x.id)));for(const e of es){const id=String(e.id),p=ps.filter(x=>eventId(x)===id);if(!validId(id)||ids.has(id)||category(e)!=="upcoming"||!(time(stamp)<time(e.event_date))||p.length!==1||!eligible(p[0],e)||time(p[0].updated_at)>time(stamp)||!cfPicks(p[0]).length)continue;d.push({id,event:e,prediction:p[0],captured_at:stamp});ids.add(id);}const added=d.length-cfData.length;cfSave(d);$("cfStatus").textContent="New snapshots: "+added;});}
+async function cfResolve(){await run(async()=>{cfStop=false;let checked=0;for(const x of cfData.slice()){if(cfStop)break;if(x.result||time(x.event.event_date)>Date.now())continue;$("cfStatus").textContent="Checking "+x.id;try{const e=await request("event",{id:x.id});if(String(e.id)!==String(x.id)||time(e.event_date)!==time(x.event.event_date)||!settled(e))continue;const d=await request("stats",{id:x.id});const h=d.stats?.home?.corner_kicks,a=d.stats?.away?.corner_kicks;if(String(d.event_id)!==String(x.id)||![h,a].every(v=>Number.isInteger(v)&&v>=0))continue;cfSave(cfData.map(y=>y.id===x.id?{...y,result:{home:h,away:a,total:h+a},resolved_at:new Date().toISOString()}:y));checked++;}catch(e){$("cfStatus").textContent="Stopped: "+e.message+" | Resolved now: "+checked;return;}finally{await new Promise(r=>setTimeout(r,1000));}}$("cfStatus").textContent=(cfStop?"Stopped":"Batch ended")+" | Resolved now: "+checked;});}
+$("cfImport").onchange=async ev=>{try{if(busy)throw Error("Əməliyyat davam edir");const f=ev.target.files[0];if(!f)return;const a=JSON.parse(await f.text());if(!Array.isArray(a))throw Error("Invalid JSON");const d=cfData.slice(),ids=new Set(d.map(x=>String(x.id)));for(const x of a){if(!x||!validId(x.id)||ids.has(String(x.id))||String(x.event?.id)!==String(x.id)||eventId(x.prediction||{})!==String(x.id)||!eligible(x.prediction,x.event)||!(time(x.captured_at)<time(x.event.event_date))||time(x.prediction.updated_at)>time(x.captured_at)||!cfPicks(x.prediction).length)continue;const {result,resolved_at,...snapshot}=x;d.push({...snapshot,id:String(x.id)});ids.add(String(x.id));}cfSave(d);$("cfStatus").textContent="Imported snapshots; results require API revalidation.";}catch(e){$("cfStatus").textContent=e.message;}};
+cfRender();
+
 renderCorners();
 renderForward();
 
-status("BSD Beta 1.3 — Advanced Intelligence ready.");
+status("BSD Beta 1.4 — Advanced Intelligence ready.");
 
 </script>
 </body>
 </html>
+0%
