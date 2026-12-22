@@ -1,0 +1,10 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/bsd-prematch"
+  to = "/.netlify/functions/bsd-prematch"
+  status = 200
